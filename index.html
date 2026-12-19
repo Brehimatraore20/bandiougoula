@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandiougoula — site du village et de sa diaspora</title>
+<meta name="description" content="Bandiougoula, village soninké du Kaniaga (commune de Guidimé, cercle de Yélimané, Mali) : histoire, vie du village, familles, diaspora, mairie, écoles et projets.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--alt:light-dark(#f3f5f8,#1b1e23);--ink:light-dark(#161616,#eef0f3);--soft:light-dark(#555b66,#aab1bc);--pri:light-dark(#0b3d91,#7fa6ff);--priBg:#0b3d91;--line:light-dark(#dde2e9,#2c3139);--acc:#e8a317}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .5em;font-weight:800}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px;font-weight:700}
+p{max-width:70ch;margin:0 0 1em}a{color:var(--pri)}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+.todo{display:inline-block;font-size:14px;background:light-dark(#fff3d6,#3a2f12);color:light-dark(#7a5300,#ffd98a);border-radius:4px;padding:0 8px;font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.flag{display:flex;height:6px}.flag i{flex:1}
+.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:72px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);flex:none}
+.logo svg{flex:none}
+.logo b{font-size:24px;font-weight:800;line-height:1}.logo small{display:block;font-size:13px;color:var(--soft);font-weight:600}
+.menu{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.menu a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:12px 12px;border-bottom:3px solid transparent}
+.menu a[aria-current=page]{border-color:var(--pri);color:var(--pri)}
+.menu a:hover{color:var(--pri)}
+@media(max-width:900px){.top .wrap{flex-wrap:wrap;gap:0;padding-top:10px}.menu{margin-left:0;width:100%}}
+
+.hero{background:var(--priBg);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:center;padding-block:clamp(36px,6vw,80px)}
+.hero h1{font-size:clamp(38px,6vw,64px);margin-bottom:.25em}
+.hero p{font-size:19px;color:#dfe8ff}
+.search{display:flex;background:#fff;border-radius:8px;overflow:hidden;margin-top:24px;max-width:620px}
+.search input{flex:1;border:0;font:18px "Source Sans 3",sans-serif;padding:16px 18px;color:#161616;background:#fff}
+.search button{border:0;background:var(--acc);color:#161616;font:700 17px "Source Sans 3",sans-serif;padding:0 22px;cursor:pointer;min-height:54px}
+.results{max-width:620px;margin-top:10px;background:#fff;color:#161616;border-radius:8px;overflow:hidden}
+.results a{display:block;padding:12px 18px;border-top:1px solid #e5e8ee;text-decoration:none;color:#0b3d91;font-weight:600}
+.results a span{display:block;color:#555;font-weight:400;font-size:15px}
+.results p{padding:12px 18px;margin:0}
+.hero figure{margin:0}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero figure{display:none}}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding-block:40px}
+.tiles a{display:block;text-decoration:none;color:var(--ink);background:var(--alt);border-radius:10px;padding:20px;border:1px solid var(--line)}
+.tiles a:hover{border-color:var(--pri)}
+.tiles b{display:block;font-size:20px;color:var(--pri)}
+.tiles span{color:var(--soft);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.figs div{padding:24px 20px 24px 0}
+.figs strong{display:block;font-size:40px;font-weight:800;color:var(--pri);line-height:1}
+.figs span{color:var(--soft)}
+.news{padding-block:44px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.card em{font-style:normal;font-size:14px;font-weight:700;color:var(--pri)}
+.card small{display:block;color:var(--soft);margin-top:8px}
+.empty{color:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:24px}
+
+.page{padding-block:44px 60px}
+.crumb{font-size:15px;color:var(--soft);margin-bottom:14px}.crumb a{color:var(--soft)}
+.page .lead{font-size:20px;color:var(--soft);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:48px;margin-top:28px}
+aside .box{background:var(--alt);border-radius:10px;padding:22px}
+aside h3{font-size:18px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}dt{color:var(--soft)}dd{margin:0;font-weight:600}
+.tl{list-style:none;padding:0;margin:0 0 24px;border-left:3px solid var(--pri)}
+.tl li{position:relative;padding:0 0 18px 22px}
+.tl li::before{content:"";position:absolute;left:-9px;top:7px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--pri)}
+.tl b{display:block;color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.chips span{background:var(--alt);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:600}
+.more{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:860px){.two{grid-template-columns:1fr;gap:28px}}
+
+.fm label{display:block;font-weight:700;margin:16px 0 6px}
+.fm input,.fm select,.fm textarea{width:100%;font:17px "Source Sans 3",sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fm textarea{min-height:160px}
+.btn{margin-top:18px;min-height:48px;padding:0 24px;border:0;border-radius:8px;background:var(--priBg);color:#fff;font:700 17px "Source Sans 3",sans-serif;cursor:pointer}
+.btn.s{min-height:44px;padding:0 16px;font-size:15px;margin:10px 8px 0 0}.btn.no{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.msg{margin-top:12px;font-weight:600}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 40px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--priBg);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+
+.who{display:flex;gap:22px;align-items:center;margin:18px 0 8px}
+.who .mono{flex:none;width:96px;height:96px;border-radius:50%;background:var(--priBg);color:#fff;display:grid;place-items:center;font-size:40px;font-weight:800}
+
+footer{background:#0a2552;color:#c9d6f2;margin-top:0}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px;padding-block:44px}
+footer h3{color:#fff;font-size:18px}footer a{color:#c9d6f2;display:block;padding:3px 0}
+footer .bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid #ffffff22;padding-block:16px;font-size:14px}
+footer .bot a{display:inline;padding:0}
+</style>
+</head>
+<body>
+
+<div class="flag" aria-hidden="true"><i style="background:#14b53a"></i><i style="background:#fcd116"></i><i style="background:#ce1126"></i></div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#accueil">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="8" fill="#0b3d91"/><path d="M9 33h26M13 33V21h8v12M24 33V15l5-5 5 5v18" stroke="#fff" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="16" cy="13" r="3" fill="#e8a317"/></svg>
+    <span><b>Bandiougoula</b><small>Guidimé · Yélimané · Mali</small></span>
+  </a>
+  <nav class="menu" aria-label="Menu principal" id="menu"></nav>
+</div></header>
+
+<main id="app">
+
+<section data-page="accueil">
+  <div class="hero"><div class="wrap">
+    <div>
+      <h1>Bienvenue à Bandiougoula</h1>
+      <p>Le site du village et de sa diaspora : son histoire, sa vie, ses familles, ses institutions. Écrit par et pour les gens de Bandiougoula.</p>
+      <form class="search" id="sf" role="search"><label for="q" style="position:absolute;left:-9999px">Rechercher</label><input id="q" placeholder="Que cherchez-vous ? (ex. château d'eau, mairie, école)" autocomplete="off"><button type="submit">Rechercher</button></form>
+      <div class="results" id="res" hidden></div>
+    </div>
+    <figure aria-hidden="true">
+      <svg viewBox="0 0 420 300">
+        <rect x="0" y="0" width="420" height="300" rx="14" fill="#123f8f"/>
+        <circle cx="320" cy="82" r="34" fill="#e8a317"/>
+        <path d="M0 210 Q110 186 220 200 T420 192 V300 H0z" fill="#1d4ea3"/>
+        <g fill="#f2f5fb">
+          <path d="M70 150 h54 l-6 30 h-42z"/><rect x="80" y="180" width="5" height="70"/><rect x="109" y="180" width="5" height="70"/>
+          <path d="M190 250 v-70 h50 v70z"/><path d="M206 180 v-44 l9 -12 l9 12 v44z"/>
+          <rect x="140" y="214" width="42" height="36"/><rect x="250" y="206" width="56" height="44"/>
+          <rect x="316" y="220" width="40" height="30"/>
+          <path d="M372 250 c3 -26 1 -44 -2 -60 h14 c-3 16 -4 34 -1 60z"/><circle cx="378" cy="180" r="22"/>
+        </g>
+        <rect x="0" y="250" width="420" height="50" fill="#0a2f70"/>
+        <g fill="#9fb6e6" font-family="Source Sans 3,sans-serif" font-size="13" font-weight="700"><text x="97" y="140" text-anchor="middle">Château d'eau</text><text x="215" y="272" text-anchor="middle">Mosquée</text><text x="378" y="272" text-anchor="middle">Baobab</text></g>
+      </svg>
+    </figure>
+  </div></div>
+
+  <div class="wrap">
+    <div class="tiles" id="tiles"></div>
+    <h2>Le village en chiffres</h2>
+    <div class="figs">
+      <div><strong>5 063</strong><span>habitants (recensement officiel 2009)</span></div>
+      <div><strong>100 m³</strong><span>château d'eau du village</span></div>
+      <div><strong>18 km</strong><span>de Yélimané, chef-lieu du cercle</span></div>
+      <div><strong>1964</strong><span>plus ancienne trace écrite retrouvée</span></div>
+    </div>
+    <div class="news" style="border-bottom:1px solid var(--line)">
+      <h2>Pourquoi ce site</h2>
+      <p>Bandiougoula a une longue histoire, gardée surtout par la parole des anciens. Ce site veut la rassembler, la vérifier et la transmettre aux enfants du village, ici et dans la diaspora.</p>
+      <p>Chaque information publiée indique sa source. Ce qui n'est pas encore vérifié est signalé « à confirmer », en attendant le témoignage des anciens.</p>
+      <p style="color:var(--soft)">Site créé par Brehima Traoré · <a href="#createur">Le créateur du site</a></p>
+    </div>
+    <div class="news">
+      <h2>Dernières contributions</h2>
+      <p style="color:var(--soft)">Textes envoyés par les habitants et la diaspora, publiés après vérification.</p>
+      <div class="cards" id="pub"><div class="empty">Aucune contribution publiée pour l'instant. Soyez le premier à <a href="#contribuer">raconter quelque chose sur le village</a>.</div></div>
+    </div>
+  </div>
+</section>
+
+<section data-page="histoire" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Histoire</div>
+  <h1>Histoire du village</h1>
+  <p class="lead">Village soninké de la contrée historique du Kaniaga, Bandiougoula dépend aujourd'hui de la commune rurale de Guidimé, à 18 km de Yélimané.</p>
+  <div class="two"><div>
+    <h2>Un village du Kaniaga</h2>
+    <p>Un rapport de mission de 2002 (coopération Montreuil – Yélimané) décrit Bandiougoula comme un village soninké appartenant à la contrée historique du Kaniaga. Ses voisins du Kaniaga sont notamment Kirané, Lakanguémou, Hamdallaye et Kersignané.</p>
+    <p>Pour l'administration malienne, le village fait partie de la commune rurale de Guidimé, comme le confirme la loi n° 2023-007. Cette commune est née de l'ancien arrondissement de Yélimané-Central, où le village était déjà recensé en 1976.</p>
+    <p>Les listes communautaires citent les Traoré comme famille fondatrice. <span class="todo">À confirmer auprès des anciens</span></p>
+    <h2>Quand le village a-t-il été fondé ?</h2>
+    <p>Aucune date de fondation n'est connue par écrit. La plus ancienne trace retrouvée est le Journal officiel du Mali du 15 avril 1964, qui cite un bureau « Kodié – Bandiougoula ». Le village existait donc bien avant. Les fondateurs, l'année de fondation et l'origine du nom sont gardés par la tradition orale. <span class="todo">À recueillir auprès des anciens</span></p>
+    <h2>Le Guidimé, une ancienne chefferie</h2>
+    <p>Le nom Guidimé (aussi écrit Guidioume ou Gidyume) vient d'une ancienne chefferie traditionnelle, un « dyamaré ». Sa royauté était élective. Sous la colonisation française, elle est devenue un canton dirigé par un chef de canton, puis une commune au début des années 1990, dirigée par un maire.</p>
+    <p>Yélimané, chef-lieu de la commune, fut entre 1774 et 1854 environ le siège du gouverneur de la zone pour le royaume du Kaarta.</p>
+    <div class="more"><a href="#contribuer">Vous connaissez l'histoire du village ? Racontez-la</a></div>
+  </div><aside><div class="box">
+    <h3>Repères</h3>
+    <ol class="tl">
+      <li><b>Date inconnue</b>Fondation du village, dans le Kaniaga.</li>
+      <li><b>Vers 1774 – 1854</b>La région de Yélimané sous le Kaarta.</li>
+      <li><b>Époque coloniale</b>Le Guidimé devient un canton.</li>
+      <li><b>1960</b>Indépendance du Mali.</li>
+      <li><b>1964</b>Bandiougoula cité au Journal officiel (bureau « Kodié – Bandiougoula »).</li>
+      <li><b>1976</b>Recensé dans l'arrondissement de Yélimané-Central.</li>
+      <li><b>1983 ou 1985</b>Banque de céréales.</li>
+      <li><b>Début des années 1990</b>Création de la commune de Guidimé.</li>
+      <li><b>1993 – 1996</b>Micro-barrage (1993), bibliothèque (1994), puits et digues filtrantes (1995), centre de santé communautaire (1996).</li>
+      <li><b>2001</b>Mission de coopération Montreuil – Yélimané : 4 622 habitants.</li>
+      <li><b>2004 – 2006</b>Construction du château d'eau.</li>
+      <li><b>2009</b>5 063 habitants au recensement officiel.</li>
+    </ol>
+  </div></aside></div>
+</div></section>
+
+<section data-page="vie" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Vivre au village</div>
+  <h1>Vivre à Bandiougoula</h1>
+  <p class="lead">Un village important du nord de la commune de Guidimé, qui vit entre la terre du Sahel et l'apport de ses enfants à l'étranger.</p>
+  <div class="two"><div>
+    <h2>L'eau potable</h2>
+    <p>Un château d'eau en béton de 100 m³ et une station de pompage alimentent des bornes-fontaines, les lieux publics, l'école et les concessions.</p>
+    <h2>La population</h2>
+    <p>Le recensement officiel de 2009 compte 5 063 habitants (2 376 hommes et 2 687 femmes), contre 4 622 en 2001. Le projet d'eau de 2004 parlait de plus de 6 000 personnes. <span class="todo">Chiffre de 2023 à vérifier</span></p>
+    <h2>Travail et ressources</h2>
+    <p>Le cercle de Yélimané est connu pour l'orpaillage. Agriculture, élevage, commerce, artisanat du village : <span class="todo">à compléter par les habitants</span></p>
+    <h2>Santé, marché, transports</h2>
+    <p>Un centre de santé communautaire a été créé en 1996. <span class="todo">Lieu exact (Bandiougoula ou Kodié) à confirmer</span> Marché et transports : <span class="todo">à compléter</span></p>
+  </div><aside><div class="box">
+    <h3>Fiche du village</h3>
+    <dl><dt>Pays</dt><dd>Mali</dd><dt>Région</dt><dd>Kayes</dd><dt>Cercle</dt><dd>Yélimané</dd><dt>Commune</dt><dd>Guidimé</dd><dt>Province historique</dt><dd>Kaniaga</dd><dt>Distance</dt><dd>18 km de Yélimané</dd><dt>Langue</dt><dd>Soninké</dd><dt>Habitants</dt><dd>5 063 (2009)</dd></dl>
+  </div></aside></div>
+</div></section>
+
+<section data-page="familles" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Familles et générations</div>
+  <h1>Familles et générations</h1>
+  <p class="lead">Le village est organisé en grands groupes de familles. Chaque groupe a son chef, et chaque famille ses aînés.</p>
+  <div class="two"><div>
+    <h2>Les groupes de familles</h2>
+    <p>Les familles sont réparties en 8 groupes. Plusieurs noms de famille vivent ensemble dans un même groupe.</p>
+    <div class="chips"><span>Traoré</span><span>Sissoko</span><span>Diarra</span><span>Magassa</span><span>Cissé</span><span>Kanté</span></div>
+    <p><span class="todo">Liste complète des familles et des chefs de groupe à ajouter</span></p>
+    <h2>Les générations</h2>
+    <ol>
+      <li><strong>Les fondateurs et ancêtres</strong>, dont les noms ouvrent les arbres généalogiques.</li>
+      <li><strong>Les anciens</strong>, gardiens de la parole et de l'organisation du village.</li>
+      <li><strong>Les premiers émigrés</strong>, qui ont bâti les associations en France.</li>
+      <li><strong>Leurs enfants</strong>, nés au village ou en France.</li>
+      <li><strong>Les jeunes d'aujourd'hui</strong>, au village comme ailleurs.</li>
+    </ol>
+  </div><aside><div class="box">
+    <h3>Arbres généalogiques</h3>
+    <p>Chaque famille pourra publier son arbre. <span class="todo">À venir</span></p>
+  </div></aside></div>
+</div></section>
+
+<section data-page="diaspora" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Diaspora</div>
+  <h1>La diaspora</h1>
+  <p class="lead">Comme beaucoup de villages soninké de la vallée du fleuve Sénégal, Bandiougoula a vu partir nombre de ses enfants en France. Ils restent unis et financent le développement du village.</p>
+  <div class="two"><div>
+    <h2>L'association des ressortissants en France</h2>
+    <p>L'Association des ressortissants de Bandiougoula en France a été le premier financeur du réseau d'eau potable du village, aux côtés de ses partenaires.</p>
+    <h2>Promede</h2>
+    <p>PROMEDE (Promotion de l'éducation et de l'entreprenariat) est une association à but non lucratif créée en juin 2009 par des jeunes originaires du Mali. Elle aide les personnes les plus démunies au Mali et en France.</p>
+    <p>En France, elle aide les jeunes dans leur orientation et leur insertion professionnelle, et enseigne la langue et la culture du pays d'origine. Au Mali, elle agit dans trois domaines : l'éducation, la santé et l'environnement, avec des actions qui doivent durer.</p>
+    <p>Basée à Aubervilliers, elle anime la page Facebook « promede bandiougoula », suivie par près de 1 000 personnes.</p>
+    <p><a href="https://www.helloasso.com/associations/association-promede">Adhérer ou faire un don sur HelloAsso</a> · <a href="https://www.facebook.com/profile.php?id=114643024942">Page Facebook</a> · Actions à Bandiougoula : <span class="todo">à compléter</span></p>
+  </div><aside><div class="box">
+    <h3>Où vit la diaspora ?</h3>
+    <p>France (Île-de-France et ailleurs), autres pays d'Afrique et d'Europe. <span class="todo">À préciser</span></p>
+  </div></aside></div>
+</div></section>
+
+<section data-page="mairie" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Mairie</div>
+  <h1>Mairie et administration</h1>
+  <p class="lead">Bandiougoula dépend de la commune rurale de Guidimé, dont la mairie se trouve à Yélimané, chef-lieu du cercle.</p>
+  <div class="two"><div>
+    <h2>Les démarches</h2>
+    <p>État civil (naissances, mariages, décès), papiers d'identité, certificats : <span class="todo">où et comment, à compléter</span></p>
+    <h2>La chefferie du village</h2>
+    <p>Depuis sa fondation, Bandiougoula a connu <strong>23 chefs de village</strong>. Le chef veille sur la vie du village avec ses conseillers et représente la communauté.</p>
+    <p>Parmi les chefs qui ont marqué le village :</p>
+    <ul>
+      <li><strong>Makan Cissé</strong>, ancien chef de village ;</li>
+      <li><strong>Boubou Goundo</strong>, ancien chef de village ;</li>
+      <li><strong>Makan Traoré</strong>, fils de Boubou Goundo, chef du village en 2026.</li>
+    </ul>
+    <p><span class="todo">Liste complète des 23 chefs, dans l'ordre, et rôle des conseillers à compléter</span></p>
+  </div><aside><div class="box">
+    <h3>Contacts</h3>
+    <dl><dt>Commune</dt><dd>Guidimé</dd><dt>Mairie</dt><dd>Yélimané</dd><dt>Maire</dt><dd><span class="todo">À compléter</span></dd><dt>Chef de village</dt><dd>Makan Traoré (2026)</dd></dl>
+  </div></aside></div>
+</div></section>
+
+<section data-page="ecoles" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Écoles</div>
+  <h1>Écoles et éducation</h1>
+  <p class="lead">L'école du village est raccordée au réseau d'eau potable depuis le projet de 2004.</p>
+  <div class="two"><div>
+    <h2>L'histoire de l'école</h2>
+    <p>L'école fondamentale a été voulue et portée par des enfants du village réunis en association. Date d'ouverture, fondateurs, premiers enseignants : <span class="todo">à compléter avec les témoignages</span></p>
+    <h2>L'école aujourd'hui</h2><p>L'école fondamentale du village accueille aujourd'hui le premier et le second cycle. Avec la croissance de la population et le nombre d'enfants, elle s'agrandit : un deuxième établissement s'est ajouté à la première école. Classes, effectifs, enseignants : <span class="todo">à compléter</span></p>
+    <h2>La bibliothèque</h2><p>Une bibliothèque a été ouverte en 1994 et relancée en 2000.</p>
+    <h2>École coranique et medersa</h2><p><span class="todo">À compléter</span></p>
+    <h2>Collège et lycée</h2><p>Établissements les plus proches. <span class="todo">À compléter</span></p>
+  </div><aside><div class="box">
+    <h3>Soutenir l'école</h3><p>Fournitures, bourses, parrainages. <span class="todo">À organiser</span></p>
+  </div></aside></div>
+</div></section>
+
+<section data-page="projets" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Projets</div>
+  <h1>Projets du village</h1>
+  <p class="lead">Le plus grand projet du village est né d'un partenariat entre les ressortissants en France et des acteurs de la coopération.</p>
+  <div class="two"><div>
+    <h2>Le château d'eau (2004 – 2006)</h2>
+    <p>Lancé en 2004 et prévu sur 36 mois, le projet a construit un château d'eau en béton de 100 m³, une station de pompage et des forages, puis un réseau de bornes-fontaines desservant les lieux publics, l'école et les concessions.</p>
+    <h3>Partenaires</h3>
+    <div class="chips"><span>Association des ressortissants de Bandiougoula en France</span><span>Conseil général des Hauts-de-Seine (Coopération 92)</span><span>Coopération Solidarité Développement</span><span>KfW</span><span>Direction régionale de l'hydraulique</span><span>pS-Eau</span></div>
+    <h2>Projets plus anciens</h2>
+    <p>Banque de céréales (1983 ou 1985), micro-barrage (1993, renforcé en 1999), puits réhabilités et digues filtrantes (1995).</p>
+    <h2>Projets en cours</h2><p><span class="todo">À compléter</span></p>
+  </div><aside><div class="box">
+    <h3>Source</h3><p><a href="https://bdd.pseau.org/outils/actions/action_resultat.php?ac%5B%5D=146&tout=1">Fiche du projet sur pS-Eau</a></p>
+  </div></aside></div>
+</div></section>
+
+<section data-page="createur" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Le créateur du site</div>
+  <div class="who"><div class="mono" aria-hidden="true">B</div><div><h1 style="margin:0">Brehima Traoré</h1><p class="lead" style="margin:6px 0 0">Généraliste RH junior, mentor carrière, créateur de Kunko.</p></div></div>
+  <div class="two"><div>
+    <h2>Mon parcours</h2>
+    <p>Je suis diplômé d'un Master 2 en Management stratégique des ressources humaines (Paris École de Management). J'ai travaillé dans le recrutement et l'accompagnement des candidats, notamment comme consultant RH en alternance chez Manpower.</p>
+    <p>Depuis 2026, je suis mentor carrière chez Studlas : j'accompagne des étudiants internationaux, souvent africains, dans leur recherche de stage, d'alternance ou d'emploi en France, jusqu'à la signature du contrat.</p>
+    <h2>Ce que je crée</h2>
+    <p>J'aime créer des outils qui ont un impact concret. J'ai créé <a href="https://kunko.fr">Kunko</a>, une application d'éducation financière : « kunko » veut dire « les dépenses » en soninké. Elle aide chacun à savoir où part son argent, en quelques secondes.</p>
+    <p>Ce site est un autre de ces outils : un lieu pour garder la mémoire de Bandiougoula et réunir ses enfants, d'ici et d'ailleurs.</p>
+  </div><aside><div class="box">
+    <h3>En bref</h3>
+    <dl><dt>Métier</dt><dd>Généraliste RH junior</dd><dt>Formation</dt><dd>Master 2 RH</dd></dl>
+    <h3 style="margin-top:18px">Me retrouver</h3>
+    <p><a href="https://www.linkedin.com/in/brehima-traore-rh/">LinkedIn</a><br><a href="https://kunko.fr">kunko.fr</a></p>
+  </div></aside></div>
+</div></section>
+
+<section data-page="contribuer" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Contribuer</div>
+  <h1>Contribuer au site</h1>
+  <p class="lead">Un récit des anciens, une date, un nom, un savoir-faire : tout le monde peut enrichir le site de Bandiougoula.</p>
+  <div class="two"><div>
+    <form class="fm" id="cf">
+      <label for="cn">Votre nom et votre famille</label><input id="cn" maxlength="80">
+      <label for="ct">Rubrique</label>
+      <select id="ct"><option>Histoire</option><option>Vivre au village</option><option>Familles et générations</option><option>Diaspora</option><option>Mairie</option><option>Écoles</option><option>Projets</option><option>Savoir-faire</option></select>
+      <label for="cx">Titre</label><input id="cx" maxlength="120">
+      <label for="cm">Votre texte</label><textarea id="cm" maxlength="4000"></textarea>
+      <button class="btn" type="submit">Envoyer ma contribution</button>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </form>
+  </div><aside><div class="box">
+    <h3>Comment ça marche</h3>
+    <ol class="steps"><li>Vous écrivez votre texte.</li><li>Il arrive chez les responsables du site.</li><li>Ils le vérifient avec les anciens.</li><li>Il est publié sur le site.</li></ol>
+    <p style="font-size:15px;color:var(--soft)">Rien n'est publié sans vérification.</p>
+  </div></aside></div>
+</div></section>
+
+<section data-page="admin" class="page" hidden><div class="wrap">
+  <div class="crumb"><a href="#accueil">Accueil</a> › Espace des responsables</div>
+  <h1>Espace des responsables</h1>
+  <div id="login">
+    <p class="lead">Réservé aux responsables du site. Entrez votre adresse e-mail : vous recevrez un lien de connexion.</p>
+    <form class="fm" id="lf" style="max-width:480px">
+      <label for="le">Adresse e-mail</label><input id="le" type="email" autocomplete="email" required>
+      <button class="btn" type="submit">Recevoir le lien de connexion</button>
+      <div class="msg" id="lmsg" aria-live="polite"></div>
+    </form>
+  </div>
+  <div id="mod" hidden>
+    <p class="lead">Contributions en attente de validation. <button class="btn s no" id="out" type="button">Se déconnecter</button></p>
+    <div class="cards" id="pending"></div>
+  </div>
+</div></section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><h3>Bandiougoula</h3><p>Village soninké de la commune de Guidimé, cercle de Yélimané, région de Kayes, Mali.</p></div>
+    <div><h3>Le village</h3><a href="#histoire">Histoire</a><a href="#vie">Vivre au village</a><a href="#familles">Familles</a><a href="#diaspora">Diaspora</a></div>
+    <div><h3>Institutions</h3><a href="#mairie">Mairie</a><a href="#ecoles">Écoles</a><a href="#projets">Projets</a><a href="#contribuer">Contribuer</a><a href="#createur">Le créateur du site</a></div>
+    <div><h3>Sources</h3><a href="https://bdd.pseau.org/outils/actions/action_resultat.php?ac%5B%5D=146&tout=1">pS-Eau</a><a href="https://en.wikipedia.org/wiki/Guidim%C3%A9">Wikipédia : Guidimé</a><a href="https://reseauf3e.org/wp-content/uploads/annexes_omri_127ev.pdf">Rapport OMRI (2002)</a><a href="https://instat-mali.org/laravel-filemanager/files/shares/rgph/repvil09_rgph.pdf">Recensement 2009 (INSTAT)</a><a href="https://dnat.gouv.ml/wp-content/uploads/2025/02/Loi_n%C2%B02023-007_portant_cr%C3%A9ation_Collectivit%C3%A9s_territoriales_en_R%C3%A9publique_Mali1.pdf">Loi n° 2023-007</a></div>
+  </div>
+  <div class="wrap bot"><span>Site communautaire du village et de sa diaspora. Les mentions « à compléter » attendent la parole des habitants.</span><a href="#admin">Espace des responsables</a></div>
+</footer>
+
+<script>
+{
+const pages=[['accueil','Accueil'],['histoire','Histoire'],['vie','Vivre au village'],['familles','Familles'],['diaspora','Diaspora'],['mairie','Mairie'],['ecoles','Écoles'],['projets','Projets'],['contribuer','Contribuer'],['createur','Le créateur']];
+const desc={histoire:'Le Guidimé, la fondation, les repères',vie:'Eau, population, travail, santé',familles:'Groupes de familles et générations',diaspora:'Ressortissants et associations',mairie:'Commune, démarches, chefferie',ecoles:'École, medersa, collège',projets:"Château d'eau et projets en cours",contribuer:'Envoyer un texte ou un savoir',createur:'Qui a créé ce site, et pourquoi'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const menu=$('menu');
+menu.innerHTML=pages.slice(1).map(([k,l])=>`<a href="#${k}" data-k="${k}">${l}</a>`).join('');
+$('tiles').innerHTML=pages.slice(1).map(([k,l])=>`<a href="#${k}"><b>${l}</b><span>${desc[k]}</span></a>`).join('');
+const secs=[...document.querySelectorAll('[data-page]')];
+const known=k=>secs.some(s=>s.dataset.page===k);
+function show(){
+  const h=location.hash.slice(1),k=known(h)?h:'accueil';
+  secs.forEach(s=>s.hidden=s.dataset.page!==k);
+  menu.querySelectorAll('a').forEach(a=>a.dataset.k===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(h&&known(h))window.scrollTo(0,0);
+  if(k==='admin')loadAdmin();
+}
+addEventListener('hashchange',show);
+
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const idx=secs.filter(s=>!['accueil','contribuer','admin'].includes(s.dataset.page)).map(s=>({k:s.dataset.page,t:s.querySelector('h1').textContent,x:norm(s.textContent)}));
+const res=$('res');
+$('sf').addEventListener('submit',e=>{
+  e.preventDefault();const q=norm($('q').value.trim());
+  if(!q){res.hidden=true;return}
+  const hits=idx.filter(p=>q.split(/\s+/).every(w=>p.x.includes(w)));
+  res.hidden=false;
+  res.innerHTML=hits.length?hits.map(p=>{const i=p.x.indexOf(q.split(/\s+/)[0]);const s=p.x.slice(Math.max(0,i-50),i+90);return `<a href="#${p.k}">${esc(p.t)}<span>…${esc(s)}…</span></a>`}).join(''):'<p>Aucun résultat. Vous savez quelque chose à ce sujet ? <a href="#contribuer" style="display:inline;padding:0;border:0">Contribuez</a>.</p>';
+});
+
+const C=window.SITE_CONFIG||{};
+const sb=(window.supabase&&C.supabaseUrl)?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null;
+const card=(d,extra='')=>`<div class="card"><em>${esc(d.topic)}</em><h3>${esc(d.title||'Sans titre')}</h3><p>${esc(d.body).replace(/\n/g,'<br>')}</p><small>Par ${esc(d.name||'Anonyme')}${d.created_at?' · '+esc(new Date(d.created_at).toLocaleDateString('fr-FR')):''}</small>${extra}</div>`;
+
+async function loadPublished(){
+  if(!sb)return;
+  const {data,error}=await sb.from('site_contribs').select('id,name,topic,title,body,created_at').eq('status','published').order('created_at',{ascending:false}).limit(9);
+  if(error||!data||!data.length)return;
+  $('pub').innerHTML=data.map(d=>card(d)).join('');
+}
+
+const msg=$('msg');
+$('cf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=id=>$(id).value.trim();
+  const d={name:v('cn')||null,topic:v('ct'),title:v('cx')||null,body:v('cm')};
+  if(!d.body){msg.textContent="Écrivez d'abord votre texte.";return}
+  if(!sb){msg.textContent="L'envoi n'est pas disponible pour le moment.";return}
+  msg.textContent='Envoi…';
+  const {error}=await sb.from('site_contribs').insert(d);
+  if(error){msg.textContent="L'envoi a échoué. Réessayez plus tard.";return}
+  msg.textContent='Merci ! Votre contribution sera publiée après vérification.';e.target.reset();
+});
+
+async function loadAdmin(){
+  if(!sb)return;
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$('login').hidden=false;$('mod').hidden=true;return}
+  const {data:isAdmin}=await sb.rpc('is_site_admin');
+  if(!isAdmin){$('login').hidden=false;$('mod').hidden=true;$('lmsg').textContent="Cette adresse n'est pas autorisée à valider les contributions.";return}
+  $('login').hidden=true;$('mod').hidden=false;
+  const {data,error}=await sb.from('site_contribs').select('*').eq('status','pending').order('created_at');
+  $('pending').innerHTML=error?'<div class="empty">Impossible de charger les contributions.</div>':(data.length?data.map(it=>card(it,`<div><button class="btn s" data-a="published" data-i="${esc(it.id)}">Publier</button><button class="btn s no" data-a="refused" data-i="${esc(it.id)}">Refuser</button></div>`)).join(''):'<div class="empty">Aucune contribution en attente.</div>');
+}
+$('pending').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b||!sb)return;b.disabled=true;
+  const {error}=await sb.from('site_contribs').update({status:b.dataset.a}).eq('id',b.dataset.i);
+  if(error){b.disabled=false;return}
+  b.closest('.card').remove();loadPublished();
+  if(!$('pending').children.length)$('pending').innerHTML='<div class="empty">Aucune contribution en attente.</div>';
+});
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();if(!sb)return;
+  $('lmsg').textContent='Envoi…';
+  const {error}=await sb.auth.signInWithOtp({email:$('le').value.trim(),options:{emailRedirectTo:location.origin+location.pathname+'?admin=1',shouldCreateUser:true}});
+  $('lmsg').textContent=error?"L'envoi du lien a échoué : "+error.message:'Lien envoyé : ouvrez votre boîte mail et cliquez dessus.';
+});
+$('out').addEventListener('click',async()=>{await sb.auth.signOut();loadAdmin()});
+if(sb)sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&(location.search.includes('admin=1')||location.hash==='#admin')){history.replaceState(null,'',location.pathname+'#admin');show()}});
+
+show();loadPublished();
+}
+</script>
+</body>
+</html>
