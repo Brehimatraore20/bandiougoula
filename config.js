@@ -1,0 +1,4 @@
+window.SITE_CONFIG = {
+  supabaseUrl: "https://svnmlcndishxlwmwagpe.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2bm1sY25kaXNoeGx3bXdhZ3BlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjMzNjAsImV4cCI6MjExMTY5OTM2MH0.fCdNQu_HO42TeMBiSMK_LnmKcMI1ZvxHmg_yMilOFys"
+};
